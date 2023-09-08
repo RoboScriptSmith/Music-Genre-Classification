@@ -58,6 +58,7 @@ def predict():
     if file.filename == '':
         return jsonify({"error": "No selected file"}), 400
     
+    os.makedirs("uploads", exist_ok=True)
     file_path = os.path.join("uploads", file.filename)
     file.save(file_path)
     

@@ -1,5 +1,6 @@
 import os
 from flask import Flask, request, jsonify, render_template, send_from_directory
+from werkzeug.utils import secure_filename
 import librosa
 import numpy as np
 import tensorflow as tf
@@ -59,7 +60,8 @@ def predict():
         return jsonify({"error": "No selected file"}), 400
     
     os.makedirs("uploads", exist_ok=True)
-    file_path = os.path.join("uploads", file.filename)
+    safe_name = secure_filename(file.filename)
+    file_path = os.path.join("uploads", safe_name)
     file.save(file_path)
     
     try:

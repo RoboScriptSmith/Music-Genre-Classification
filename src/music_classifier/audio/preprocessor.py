@@ -17,6 +17,36 @@ class AudioPreprocessor:
         overlap_duration: int = 2,
         target_shape: Tuple[int, int] = (150, 150),
     ):
+        if chunk_duration <= 0:
+            raise ValueError("chunk_duration must be positive")
+        if overlap_duration < 0 or overlap_duration >= chunk_duration:
+            raise ValueError("overlap_duration must be >= 0 and < chunk_duration")
         self.chunk_duration = chunk_duration
         self.overlap_duration = overlap_duration
         self.target_shape = target_shape
+
+    def slice_audio(self, audio_data: np.ndarray, sample_rate: int) -> List[np.ndarray]:
+        """Split 1D audio array into overlapping fixed-duration segments, padding short clips."""
+        if sample_rate <= 0:
+            raise InvalidAudioError("Sample rate must be positive.")
+        if audio_data is None or len(audio_data) == 0:
+            raise InvalidAudioError("Audio waveform is empty.")
+
+        chunk_samples = self.chunk_duration * sample_rate
+        overlap_samples = self.overlap_duration * sample_rate
+        step = chunk_samples - overlap_samples
+
+        if len(audio_data) <= chunk_samples:
+            padded = np.pad(audio_data, (0, chunk_samples - len(audio_data)))
+            return [padded]
+
+        chunks: List[np.ndarray] = []
+        for start in range(0, len(audio_data), step):
+            end = start + chunk_samples
+            chunk = audio_data[start:end]
+            if len(chunk) < chunk_samples:
+                chunk = np.pad(chunk, (0, chunk_samples - len(chunk)))
+            chunks.append(chunk)
+            if end >= len(audio_data):
+                break
+        return chunks

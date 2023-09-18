@@ -19,7 +19,7 @@ class AudioPreprocessor:
     ):
         if chunk_duration <= 0:
             raise ValueError("chunk_duration must be positive")
-        if overlap_duration < 0 or overlap_duration >= chunk_duration:
+        if overlap_duration < 0 or overlap_duration >= chunk_duration:  # ensure positive stride
             raise ValueError("overlap_duration must be >= 0 and < chunk_duration")
         self.chunk_duration = chunk_duration
         self.overlap_duration = overlap_duration

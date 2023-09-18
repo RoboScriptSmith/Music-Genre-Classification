@@ -50,3 +50,27 @@ class AudioPreprocessor:
             if end >= len(audio_data):
                 break
         return chunks
+
+
+    @staticmethod
+    def resize_spectrogram(spec: np.ndarray, target_shape: Tuple[int, int]) -> np.ndarray:
+        """Resize a 2D Mel-spectrogram using bilinear interpolation without requiring TF at import time."""
+        if spec.ndim != 2:
+            raise ValueError("Expected 2D spectrogram array")
+        h, w = spec.shape
+        th, tw = target_shape
+        row_idx = np.linspace(0, h - 1, th)
+        col_idx = np.linspace(0, w - 1, tw)
+
+        r0 = np.floor(row_idx).astype(int)
+        r1 = np.minimum(r0 + 1, h - 1)
+        dr = (row_idx - r0)[:, None]
+
+        c0 = np.floor(col_idx).astype(int)
+        c1 = np.minimum(c0 + 1, w - 1)
+        dc = (col_idx - c0)[None, :]
+
+        top = spec[r0][:, c0] * (1 - dc) + spec[r0][:, c1] * dc
+        bot = spec[r1][:, c0] * (1 - dc) + spec[r1][:, c1] * dc
+        resized = top * (1 - dr) + bot * dr
+        return np.expand_dims(resized.astype(np.float32), axis=-1)

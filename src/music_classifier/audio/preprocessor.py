@@ -74,3 +74,30 @@ class AudioPreprocessor:
         bot = spec[r1][:, c0] * (1 - dc) + spec[r1][:, c1] * dc
         resized = top * (1 - dr) + bot * dr
         return np.expand_dims(resized.astype(np.float32), axis=-1)
+
+
+    @staticmethod
+    def validate_filename(filename: str) -> str:
+        """Validate that filename has a supported audio extension."""
+        if not filename or not filename.strip():
+            raise InvalidAudioError("No audio filename provided.")
+        ext = os.path.splitext(filename)[1].lower()
+        if ext not in ALLOWED_EXTENSIONS:
+            raise InvalidAudioError(
+                f"Unsupported audio format '{ext}'. Allowed: {', '.join(ALLOWED_EXTENSIONS)}"
+            )
+        return filename
+
+    def preprocess_file(self, file_path: str) -> np.ndarray:
+        """Load an audio file from disk and return batch tensor `(N, H, W, 1)`."""
+        if not os.path.exists(file_path):
+            raise InvalidAudioError(f"Audio file not found: {file_path}")
+        import librosa
+
+        audio_data, sample_rate = librosa.load(file_path, sr=None)
+        chunks = self.slice_audio(audio_data, int(sample_rate))
+        batch = []
+        for chunk in chunks:
+            mel = librosa.feature.melspectrogram(y=chunk, sr=sample_rate)
+            batch.append(self.resize_spectrogram(mel, self.target_shape))
+        return np.array(batch, dtype=np.float32)

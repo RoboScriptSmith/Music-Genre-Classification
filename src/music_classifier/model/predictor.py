@@ -81,3 +81,10 @@ class GenrePredictor:
             "top_genres": top_genres,
             "all_scores": scores,
         }
+
+
+    def predict(self, batch: np.ndarray, top_k: int = 3) -> Dict[str, object]:
+        """Run model inference on a preprocessed spectrogram batch."""
+        model = self.load_model()
+        raw_probs = model.predict(batch, verbose=0)
+        return self.aggregate_probabilities(raw_probs, top_k=top_k)

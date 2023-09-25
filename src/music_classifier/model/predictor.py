@@ -44,3 +44,40 @@ class GenrePredictor:
         except Exception as exc:
             raise ModelLoadError(f"Failed to load model from '{resolved}': {exc}") from exc
         return self._model
+
+
+    def aggregate_probabilities(self, probs: np.ndarray, top_k: int = 3) -> Dict[str, object]:
+        """Aggregate per-chunk softmax probabilities into genre prediction and confidence."""
+        if probs is None or len(probs) == 0:
+            raise ValueError("Model prediction probabilities cannot be empty")
+        arr = np.asarray(probs, dtype=np.float64)
+        if arr.ndim == 1:
+            arr = arr[None, :]
+
+        chunk_votes = np.argmax(arr, axis=1)
+        mean_probs = np.mean(arr, axis=0)
+        total = float(np.sum(mean_probs))
+        if total > 0:
+            mean_probs = mean_probs / total
+
+        unique_idx, counts = np.unique(chunk_votes, return_counts=True)
+        max_count = np.max(counts)
+        tied = unique_idx[counts == max_count]
+        best_idx = int(tied[np.argmax(mean_probs[tied])])
+
+        ranked_indices = np.argsort(mean_probs)[::-1]
+        scores = {
+            self.classes[i]: round(float(mean_probs[i]) * 100.0, 2)
+            for i in ranked_indices
+        }
+        top_genres = [
+            {"genre": self.classes[i], "confidence": round(float(mean_probs[i]) * 100.0, 2)}
+            for i in ranked_indices[: max(1, top_k)]
+        ]
+        return {
+            "prediction": self.classes[best_idx],
+            "confidence": round(float(mean_probs[best_idx]) * 100.0, 2),
+            "chunks_analyzed": int(arr.shape[0]),
+            "top_genres": top_genres,
+            "all_scores": scores,
+        }

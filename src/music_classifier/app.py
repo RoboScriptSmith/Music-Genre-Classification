@@ -44,6 +44,22 @@ def create_app(
     def index():
         return render_template("index.html")
 
+    @app.route("/health", methods=["GET"])
+    def health():
+        model_ready = any(
+            os.path.exists(p) for p in (cfg.model_path, cfg.fallback_model_path) if p
+        )
+        return jsonify({
+            "status": "healthy",
+            "service": "Music Genre Classification API",
+            "model_available": model_ready,
+            "genres_count": len(GENRE_CLASSES),
+        })
+
+    @app.route("/genres", methods=["GET"])
+    def list_genres():
+        return jsonify({"genres": list(GENRE_CLASSES)})
+
     return app
 
 

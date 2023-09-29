@@ -1,0 +1,50 @@
+"""Flask application factory and REST endpoints for Music Genre Classification."""
+
+import os
+from typing import Optional
+from flask import Flask, jsonify, render_template, request
+from werkzeug.utils import secure_filename
+
+from src.music_classifier.audio import AudioPreprocessor
+from src.music_classifier.config import Config, GENRE_CLASSES, get_config
+from src.music_classifier.exceptions import InvalidAudioError, MusicClassifierError
+from src.music_classifier.logging_config import configure_logging, get_logger
+from src.music_classifier.model import GenrePredictor
+
+logger = get_logger(__name__)
+
+
+def create_app(
+    config: Optional[Config] = None,
+    predictor: Optional[GenrePredictor] = None,
+    preprocessor: Optional[AudioPreprocessor] = None,
+) -> Flask:
+    """Create and configure the Flask application."""
+    cfg = config or get_config()
+    configure_logging(cfg.log_level)
+
+    app = Flask(
+        __name__,
+        template_folder="templates",
+        static_folder="static",
+    )
+    app.config["MAX_CONTENT_LENGTH"] = cfg.max_content_length_mb * 1024 * 1024
+
+    app_predictor = predictor or GenrePredictor(
+        model_path=cfg.model_path,
+        fallback_model_path=cfg.fallback_model_path,
+    )
+    app_preprocessor = preprocessor or AudioPreprocessor(
+        chunk_duration=cfg.chunk_duration_sec,
+        overlap_duration=cfg.overlap_duration_sec,
+        target_shape=cfg.target_shape,
+    )
+
+    @app.route("/", methods=["GET"])
+    def index():
+        return render_template("index.html")
+
+    return app
+
+
+app = create_app()

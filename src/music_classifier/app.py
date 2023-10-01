@@ -60,6 +60,22 @@ def create_app(
     def list_genres():
         return jsonify({"genres": list(GENRE_CLASSES)})
 
+    @app.route("/predict", methods=["POST"])
+    def predict():
+        if "file" not in request.files:
+            raise InvalidAudioError("No audio file part ('file') in request.")
+
+        uploaded = request.files["file"]
+        filename = secure_filename(uploaded.filename or "")
+        app_preprocessor.validate_filename(filename)
+
+        os.makedirs(cfg.upload_dir, exist_ok=True)
+        temp_path = os.path.join(cfg.upload_dir, filename)
+        uploaded.save(temp_path)
+        features = app_preprocessor.preprocess_file(temp_path)
+        result = app_predictor.predict(features)
+        return jsonify({"filename": filename, **result})
+
     return app
 
 

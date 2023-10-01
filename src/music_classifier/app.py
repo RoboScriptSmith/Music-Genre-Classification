@@ -71,10 +71,14 @@ def create_app(
 
         os.makedirs(cfg.upload_dir, exist_ok=True)
         temp_path = os.path.join(cfg.upload_dir, filename)
-        uploaded.save(temp_path)
-        features = app_preprocessor.preprocess_file(temp_path)
-        result = app_predictor.predict(features)
-        return jsonify({"filename": filename, **result})
+        try:
+            uploaded.save(temp_path)
+            features = app_preprocessor.preprocess_file(temp_path)
+            result = app_predictor.predict(features)
+            return jsonify({"filename": filename, **result})
+        finally:
+            if os.path.exists(temp_path):
+                os.remove(temp_path)
 
     return app
 

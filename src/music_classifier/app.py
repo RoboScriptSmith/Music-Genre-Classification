@@ -100,6 +100,18 @@ def create_app(
         result = app_predictor.predict(features)
         return jsonify({"filename": safe, "sample": True, **result})
 
+    @app.errorhandler(MusicClassifierError)
+    def handle_domain_error(exc: MusicClassifierError):
+        logger.warning("Domain error [%s]: %s", exc.code, exc.message)
+        return jsonify({"error": exc.code, "detail": exc.message}), exc.status_code
+
+    @app.errorhandler(413)
+    def handle_file_too_large(_exc):
+        return jsonify({
+            "error": "file_too_large",
+            "detail": f"File exceeds {cfg.max_content_length_mb} MB limit.",
+        }), 413
+
     return app
 
 

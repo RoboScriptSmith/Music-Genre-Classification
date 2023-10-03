@@ -80,6 +80,26 @@ def create_app(
             if os.path.exists(temp_path):
                 os.remove(temp_path)
 
+    @app.route("/samples", methods=["GET"])
+    def list_samples():
+        if not os.path.isdir(cfg.samples_dir):
+            return jsonify({"samples": []})
+        files = sorted(
+            f for f in os.listdir(cfg.samples_dir)
+            if f.lower().endswith((".wav", ".mp3", ".ogg", ".flac"))
+        )
+        return jsonify({"samples": files, "count": len(files)})
+
+    @app.route("/predict/sample/<path:filename>", methods=["POST"])
+    def predict_sample(filename: str):
+        safe = secure_filename(filename)
+        sample_path = os.path.join(cfg.samples_dir, safe)
+        if not os.path.isfile(sample_path):
+            raise InvalidAudioError(f"Sample audio '{safe}' not found.")
+        features = app_preprocessor.preprocess_file(sample_path)
+        result = app_predictor.predict(features)
+        return jsonify({"filename": safe, "sample": True, **result})
+
     return app
 
 

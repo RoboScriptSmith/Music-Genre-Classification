@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Music Genre Classifier</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <main class="container">
+    <header class="hero">
+      <h1>Music Genre Classifier</h1>
+      <p>Upload an audio clip or pick a built-in GTZAN sample to classify across 10 genres using Mel-spectrogram CNNs.</p>
+    </header>
+
+    <section class="card upload-card">
+      <div class="drop-zone" id="dropZone">
+        <input type="file" id="audioFile" accept=".wav,.mp3,.ogg,.flac,.m4a,audio/*" hidden />
+        <p id="fileLabel">Drag and drop an audio file here, or <button type="button" id="browseBtn" class="link-btn">browse</button></p>
+      </div>
+      <div class="actions">
+        <button type="button" id="classifyBtn" class="btn-primary">Classify Audio</button>
+      </div>
+      <div id="sampleSection" class="samples-bar">
+        <label for="sampleSelect">Or test a sample:</label>
+        <select id="sampleSelect"></select>
+        <button type="button" id="sampleBtn" class="btn-secondary">Classify Sample</button>
+      </div>
+    </section>
+
+    <section class="card result-card hidden" id="resultCard">
+      <div class="result-header">
+        <span class="badge" id="predictedGenre">---</span>
+        <span class="confidence-text" id="confidenceScore"></span>
+      </div>
+      <div id="barsContainer" class="bars-container"></div>
+    </section>
+
+    <p id="errorBanner" class="error-banner hidden"></p>
+  </main>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

@@ -76,6 +76,14 @@ document.addEventListener("DOMContentLoaded", () => {
       showError("Please select an audio file first.");
       return;
     }
+    const allowed = [".wav", ".mp3", ".ogg", ".flac", ".m4a"];
+    const lower = selectedFile.name.toLowerCase();
+    if (!allowed.some((ext) => lower.endsWith(ext))) {
+      showError("Unsupported file format. Please upload .wav, .mp3, .ogg, .flac, or .m4a.");
+      return;
+    }
+    classifyBtn.disabled = true;
+    classifyBtn.textContent = "Classifying...";
     const form = new FormData();
     form.append("file", selectedFile);
     try {
@@ -85,6 +93,9 @@ document.addEventListener("DOMContentLoaded", () => {
       renderResult(data);
     } catch (err) {
       showError(err.message);
+    } finally {
+      classifyBtn.disabled = false;
+      classifyBtn.textContent = "Classify Audio";
     }
   });
 

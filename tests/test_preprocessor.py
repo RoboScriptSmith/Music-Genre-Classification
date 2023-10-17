@@ -24,5 +24,14 @@ class TestAudioPreprocessor(unittest.TestCase):
             prep.validate_filename("track.txt")
 
 
+    def test_resize_spectrogram_and_invalid_stride(self):
+        with self.assertRaises(ValueError):
+            AudioPreprocessor(chunk_duration=2, overlap_duration=2)
+
+        spec = np.random.rand(128, 87).astype(np.float32)
+        resized = AudioPreprocessor.resize_spectrogram(spec, (150, 150))
+        self.assertEqual(resized.shape, (150, 150, 1))
+
+
 if __name__ == "__main__":
     unittest.main()

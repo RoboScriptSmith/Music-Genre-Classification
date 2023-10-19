@@ -1,6 +1,7 @@
 import unittest
 import numpy as np
 
+from src.music_classifier.exceptions import ModelLoadError
 from src.music_classifier.model.predictor import GenrePredictor
 
 
@@ -16,6 +17,12 @@ class TestGenrePredictor(unittest.TestCase):
         self.assertEqual(res["prediction"], "rock")
         self.assertEqual(res["chunks_analyzed"], 2)
         self.assertEqual(len(res["top_genres"]), 2)
+
+
+    def test_missing_model_path_raises_model_load_error(self):
+        predictor = GenrePredictor("nonexistent_a.keras", "nonexistent_b.h5")
+        with self.assertRaises(ModelLoadError):
+            predictor.resolve_model_path()
 
 
 if __name__ == "__main__":

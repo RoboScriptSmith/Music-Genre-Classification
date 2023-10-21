@@ -4,13 +4,14 @@ from unittest.mock import MagicMock
 import numpy as np
 
 from src.music_classifier.app import create_app
+from src.music_classifier.audio.preprocessor import AudioPreprocessor
 from src.music_classifier.config import Config
 
 
 class TestMusicClassifierAPI(unittest.TestCase):
     def setUp(self):
         self.mock_prep = MagicMock()
-        self.mock_prep.validate_filename.side_effect = lambda f: f if f.endswith(".wav") else (_ for _ in ()).throw(ValueError("bad"))
+        self.mock_prep.validate_filename.side_effect = AudioPreprocessor.validate_filename
         self.mock_prep.preprocess_file.return_value = np.zeros((2, 150, 150, 1), dtype=np.float32)
 
         self.mock_pred = MagicMock()
@@ -39,6 +40,19 @@ class TestMusicClassifierAPI(unittest.TestCase):
         r_genres = self.client.get("/genres")
         self.assertEqual(r_genres.status_code, 200)
         self.assertEqual(len(r_genres.get_json()["genres"]), 10)
+
+
+    def test_predict_validation_errors(self):
+        no_file = self.client.post("/predict")
+        self.assertEqual(no_file.status_code, 400)
+
+        bad_ext = self.client.post(
+            "/predict",
+            data={"file": (io.BytesIO(b"hello"), "notes.txt")},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(bad_ext.status_code, 400)
+        self.assertEqual(bad_ext.get_json()["error"], "invalid_audio")
 
 
 if __name__ == "__main__":

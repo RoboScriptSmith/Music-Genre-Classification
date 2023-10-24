@@ -55,5 +55,19 @@ class TestMusicClassifierAPI(unittest.TestCase):
         self.assertEqual(bad_ext.get_json()["error"], "invalid_audio")
 
 
+    def test_predict_and_samples_endpoints(self):
+        res = self.client.post(
+            "/predict",
+            data={"file": (io.BytesIO(b"RIFF....WAVE"), "demo.wav")},
+            content_type="multipart/form-data",
+        )
+        self.assertEqual(res.status_code, 200)
+        self.assertEqual(res.get_json()["prediction"], "jazz")
+
+        samples = self.client.get("/samples")
+        self.assertEqual(samples.status_code, 200)
+        self.assertGreater(samples.get_json()["count"], 0)
+
+
 if __name__ == "__main__":
     unittest.main()

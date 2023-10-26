@@ -36,6 +36,7 @@ class TestMusicClassifierAPI(unittest.TestCase):
         r_health = self.client.get("/health")
         self.assertEqual(r_health.status_code, 200)
         self.assertEqual(r_health.get_json()["status"], "healthy")
+        self.assertEqual(r_health.headers.get("Access-Control-Allow-Origin"), "*")
 
         r_genres = self.client.get("/genres")
         self.assertEqual(r_genres.status_code, 200)

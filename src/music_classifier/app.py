@@ -112,6 +112,12 @@ def create_app(
             "detail": f"File exceeds {cfg.max_content_length_mb} MB limit.",
         }), 413
 
+    @app.after_request
+    def add_cors_headers(response):
+        response.headers.setdefault("Access-Control-Allow-Origin", "*")
+        response.headers.setdefault("Access-Control-Allow-Headers", "Content-Type")
+        return response
+
     return app
 
 
